@@ -13,6 +13,10 @@
 
 Query BindingDB directly from a public S3 mirror with DuckDB.
 
+Browse more open scientific datasets in the [Scigantic catalog](https://scigantic.com).
+
+## Quickstart
+
 ```python
 import scigantic_bindingdb as bindingdb
 
