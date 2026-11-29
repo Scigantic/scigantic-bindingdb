@@ -15,5 +15,5 @@ keywords:
   - "duckdb"
   - "drug-discovery"
   - "binding-affinity"
-version: "0.2.6"
+version: "0.2.7"
 date-released: '2026-10-05'
