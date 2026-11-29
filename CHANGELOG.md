@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Versions correspond to PyPI releases.
 
+## 0.2.7 - 2026-11-29
+
+- Added PyPI classifiers and project URLs.
+- Added CITATION.cff.
+- README: added a Quickstart heading and a link to the catalog.
+- CI: least-privilege token permissions.
+
 ## 0.2.6 - 2026-10-05
 
 - Fix: inside a Jupyter kernel without ipywidgets (the minimal and database
