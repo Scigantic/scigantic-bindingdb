@@ -79,7 +79,7 @@ BindingDB ingests ChEMBL as one of its own curated source feeds (51.3% of measur
 df = bindingdb.chembl_bridge(reactant_set_id="50000001")
 ```
 
-`with_names=True` (the default) also reaches into the live `scigantic-chembl` mirror for the matched compound's ChEMBL preferred name, a second public-bucket read over the same connection: not a mount-level dependency between the two archives, just a query-time join across two buckets that are both public and read-only here.
+`with_names=True` (the default) also looks up the matched compound's ChEMBL preferred name in the live `scigantic-chembl` mirror, joined at query time over the same connection. That bucket is [Requester Pays](https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html), so it needs AWS credentials (`aws configure`, or the usual environment variables) and your account pays any data transfer. Without credentials, pass `with_names=False`. Nothing else in this package needs them.
 
 ## Drug-target-interaction pairs
 

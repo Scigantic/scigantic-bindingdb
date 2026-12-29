@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scigantic-bindingdb"
-version = "0.2.7"
+version = "0.3.0"
 description = "Query BindingDB directly from a public S3 mirror with DuckDB, including a ChEMBL cross-reference bridge table and a ready drug-target-interaction training table."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,7 +28,10 @@ classifiers = [
 ]
 
 dependencies = [
-  "duckdb>=0.10,<2",
+  # 1.4 is the first release that can send the Requester Pays header.
+  "duckdb>=1.4,<2",
+  # Finds the AWS credentials chembl_bridge() signs its ChEMBL reads with.
+  "botocore>=1.31,<2",
   "pandas>=1.5,<4",
 ]
 
@@ -52,6 +55,7 @@ scigantic_bindingdb = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["needs_aws: reads a real Requester Pays bucket; skipped without AWS credentials"]
 
 [tool.coverage.run]
 source = ["scigantic_bindingdb"]
@@ -62,3 +66,7 @@ source = ["scigantic_bindingdb"]
 
 [tool.mypy]
 strict = true
+
+[[tool.mypy.overrides]]
+module = "botocore.*"
+ignore_missing_imports = true
