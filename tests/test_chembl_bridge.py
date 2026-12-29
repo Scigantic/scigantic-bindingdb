@@ -1,5 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
+
 import scigantic_bindingdb as bindingdb
 
 # A gefitinib measurement, verified against the live mirror to resolve
@@ -14,6 +16,7 @@ def test_bridge_resolves_a_known_measurement_to_chembl():
     assert df["match_method"].iloc[0] == "chembl_id_column"
 
 
+@pytest.mark.needs_aws
 def test_with_names_pulls_the_chembl_preferred_name():
     df = bindingdb.chembl_bridge(reactant_set_id=_GEFITINIB_REACTANT_SET_ID, with_names=True)
     assert df["chembl_pref_name"].iloc[0] == "GEFITINIB"
@@ -33,7 +36,10 @@ def test_bridge_total_row_count():
     assert total["n"].iloc[0] == 2272063
 
 
-def test_concurrent_calls_do_not_conflict_on_catalog():
+@pytest.mark.parametrize(
+    "mix_names", [False, pytest.param(True, marks=pytest.mark.needs_aws)]
+)
+def test_concurrent_calls_do_not_conflict_on_catalog(mix_names):
     # Regression test for a real bug introduced by connect()'s move to a
     # shared base connection (see connection.py): chembl_bridge() used to
     # register its result as a named CREATE OR REPLACE VIEW, which is
@@ -44,7 +50,7 @@ def test_concurrent_calls_do_not_conflict_on_catalog():
     # referencing the parquet file inline instead of via a named view.
     def call(i):
         return bindingdb.chembl_bridge(
-            reactant_set_id=_GEFITINIB_REACTANT_SET_ID, with_names=(i % 2 == 0)
+            reactant_set_id=_GEFITINIB_REACTANT_SET_ID, with_names=mix_names and i % 2 == 0
         )
 
     with ThreadPoolExecutor(max_workers=16) as pool:

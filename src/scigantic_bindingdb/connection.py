@@ -29,6 +29,7 @@ import threading
 from typing import TYPE_CHECKING
 
 from ._constants import BUCKET, REGION
+from .auth import secret_sql
 from .releases import _validate_release, latest
 
 if TYPE_CHECKING:
@@ -52,6 +53,9 @@ _CORE_TABLES = (
 # per release, not once per call.
 _base_cons: dict[str, "duckdb.DuckDBPyConnection"] = {}
 _base_cons_lock = threading.Lock()
+
+# The ChEMBL credentials last registered on each base connection.
+_chembl_secrets: dict[str, str] = {}
 
 
 def _get_base_connection(release: str) -> "duckdb.DuckDBPyConnection":
@@ -96,6 +100,7 @@ def _get_base_connection(release: str) -> "duckdb.DuckDBPyConnection":
                     f"SELECT * FROM read_parquet('{base}/{table}.parquet')"
                 )
             _base_cons[release] = new_con
+            _chembl_secrets.pop(release, None)
             con = new_con
     return con
 
@@ -123,6 +128,21 @@ def connect(release: str | None = None) -> "duckdb.DuckDBPyConnection":
     release = release or latest()
     _validate_release(release)
     return _get_base_connection(release).cursor()
+
+
+def _allow_chembl_reads(release: str) -> None:
+    """Register the caller's AWS credentials on this release's base connection.
+
+    Scoped to the ChEMBL bucket, so reads of this package's own bucket stay
+    anonymous. Temporary credentials rotate during a long session, so this is
+    called per use and re-registers only when they have.
+    """
+    secret = secret_sql()
+    con = _get_base_connection(release)
+    with _base_cons_lock:
+        if _chembl_secrets.get(release) != secret:
+            con.cursor().execute(secret)
+            _chembl_secrets[release] = secret
 
 
 def query(sql: str, release: str | None = None) -> "pd.DataFrame":

@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 
 from ._constants import CHEMBL_BUCKET
 from .cache import resolve as _resolve
-from .connection import connect
+from .connection import _allow_chembl_reads, connect
 from .releases import _require, latest
 
 if TYPE_CHECKING:
@@ -36,8 +36,9 @@ def chembl_bridge(
     """BindingDB measurements joined to their ChEMBL cross-reference.
 
     with_names (default True) also pulls in compound_chembl_id's pref_name
-    from s3://scigantic-chembl/<chembl_release>, a second public bucket read
-    over the same connection. Set False to skip that join and get just the
+    from s3://scigantic-chembl/<chembl_release>, a second bucket read over
+    the same connection. That bucket is Requester Pays, so it needs AWS
+    credentials (see auth.py). Set False to skip that join and get just the
     bridge table's own columns (reactant_set_id, chembl_molregno, chembl_id,
     match_method) plus the measurement's SMILES.
 
@@ -46,6 +47,8 @@ def chembl_bridge(
     """
     release = release or latest()
     _require(release, "chembl_bridge")
+    if with_names:
+        _allow_chembl_reads(release)
     con = connect(release)
     try:
         bridge_path = _resolve(f"{release}/derived/bindingdb_chembl_bridge.parquet")

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Versions correspond to PyPI releases.
 
+## 0.3.0 - 2026-12-29
+
+- **`chembl_bridge()` now needs AWS credentials unless `with_names=False`.**
+  Compound names come from `s3://scigantic-chembl`, which became a Requester
+  Pays bucket on 2026-12-29, after bulk anonymous downloads. Earlier versions
+  get a 403. Credentials are found the way the AWS CLI finds them; without
+  any, the call raises the new `MissingCredentialsError`.
+- Everything that reads only `s3://scigantic-bindingdb` still needs none.
+- Needs duckdb 1.4 or newer, and adds botocore.
+
 ## 0.2.7 - 2026-11-29
 
 - Added PyPI classifiers and project URLs.

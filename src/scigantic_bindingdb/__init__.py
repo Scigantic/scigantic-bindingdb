@@ -2,6 +2,7 @@
 
 from importlib.metadata import PackageNotFoundError, version as _version
 
+from .auth import MissingCredentialsError
 from .cache import cache_dir, disable_cache, enable_cache, is_cache_enabled
 from .cache import resolve as cache_resolve
 from .chembl_bridge import chembl_bridge
@@ -23,6 +24,7 @@ except PackageNotFoundError:
     __version__ = "0.0.0"
 
 __all__ = [
+    "MissingCredentialsError",
     "chembl_bridge",
     "connect",
     "query",
